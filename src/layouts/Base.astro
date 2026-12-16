@@ -1,0 +1,40 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { idiomas, type Idioma } from '../data/contenido';
+
+interface Props {
+	lang: Idioma;
+	titulo: string;
+	descripcion: string;
+}
+
+const { lang, titulo, descripcion } = Astro.props;
+const site = Astro.site;
+const ruta = (l: Idioma) => `/${l}/`;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{titulo}</title>
+		<meta name="description" content={descripcion} />
+		<meta name="theme-color" content="#f9eba2" />
+		<meta name="color-scheme" content="light" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		{site && <link rel="canonical" href={new URL(ruta(lang), site).href} />}
+		{site && idiomas.map((l) => <link rel="alternate" hreflang={l} href={new URL(ruta(l), site).href} />)}
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={titulo} />
+		<meta property="og:description" content={descripcion} />
+		<meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+		<meta name="generator" content={Astro.generator} />
+		<Font cssVariable="--fuente-texto" preload />
+		<Font cssVariable="--fuente-mono" />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

@@ -1,0 +1,11 @@
+---
+import Albaran from '../../components/Albaran.astro';
+import Base from '../../layouts/Base.astro';
+import { ui } from '../../data/contenido';
+
+const t = ui.en;
+---
+
+<Base lang="en" titulo={t.metaTitulo} descripcion={t.metaDescripcion}>
+	<Albaran lang="en" />
+</Base>

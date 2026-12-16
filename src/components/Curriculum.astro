@@ -1,0 +1,151 @@
+---
+// CV en A4 para imprimir a PDF. Sale de los mismos datos que el albarán, así no se desincronizan.
+// Una sola columna y texto real: lo leen bien las personas y los filtros de candidaturas (ATS).
+import { Font } from 'astro:assets';
+import '../styles/cv.css';
+import {
+	conceptos,
+	cvTextos,
+	formacion,
+	idiomasHablados,
+	material,
+	perfil,
+	traduccionesMaterial,
+	trayectoria,
+	ui,
+	type Idioma,
+} from '../data/contenido';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const c = cvTextos[lang];
+const propios = conceptos.filter((p) => p.origen === 'propio');
+const nombreMaterial = (m: string) => (lang === 'en' ? (traduccionesMaterial[m] ?? m) : m);
+const sinProtocolo = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{c.metaTitulo}</title>
+		<meta name="robots" content="noindex" />
+		<meta name="author" content={perfil.nombre} />
+		<meta name="description" content={`${perfil.nombre} · ${t.puesto}`} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<Font cssVariable="--fuente-texto" preload />
+	</head>
+	<body>
+		<main class="cv">
+			<header class="cv-cabecera">
+				<div>
+					<h1 class="cv-nombre">{perfil.nombre}</h1>
+					<p class="cv-puesto">{t.puesto}</p>
+				</div>
+				<p class="cv-contacto">
+					<span>{perfil.ubicacion[lang]}</span>
+					<a href={`mailto:${perfil.email}`}>{perfil.email}</a>
+					<a href={perfil.linkedin}>{sinProtocolo(perfil.linkedin)}</a>
+					<a href={perfil.github}>{sinProtocolo(perfil.github)}</a>
+				</p>
+			</header>
+
+			<section class="cv-seccion">
+				<h2>{c.resumenTitulo}</h2>
+				<p class="cv-resumen">{c.resumen}</p>
+			</section>
+
+			<section class="cv-seccion">
+				<h2>{c.experiencia}</h2>
+				{
+					trayectoria.map((e) => (
+						<article class="cv-entrada">
+							<header class="cv-entrada__cabecera">
+								<h3>
+									{e.puesto[lang]}
+									<span class="cv-entrada__lugar"> · {e.lugar[lang]}</span>
+								</h3>
+								<p class="cv-fecha">{e.periodo[lang]}</p>
+							</header>
+							<ul>
+								{e.logros[lang].map((l) => (
+									<li>{l}</li>
+								))}
+							</ul>
+						</article>
+					))
+				}
+			</section>
+
+			<section class="cv-seccion">
+				<h2>{c.proyectos}</h2>
+				{
+					propios.map((p) => (
+						<article class="cv-entrada cv-entrada--junta">
+							<header class="cv-entrada__cabecera">
+								<h3>
+									{p.titulo[lang].split(':')[0]}
+									{p.enlace && (
+										<>
+											{' · '}
+											<a href={p.enlace.url}>{p.enlace.texto}</a>
+										</>
+									)}
+								</h3>
+								<p class="cv-fecha">{p.estadoCv?.[lang] ?? t.estados[p.estado]}</p>
+							</header>
+							<p>{p.resumen[lang]}</p>
+							<p class="cv-stack">{p.stack.join(' · ')}</p>
+						</article>
+					))
+				}
+			</section>
+
+			<section class="cv-seccion">
+				<h2>{c.habilidades}</h2>
+				<dl class="cv-tabla">
+					{
+						material.map((f) => (
+							<div>
+								<dt>{f.nombre[lang]}</dt>
+								<dd>
+									{f.elementos.map((m, i) => (
+										<>
+											<span class="cv-item">{nombreMaterial(m)}</span>
+											{i < f.elementos.length - 1 && ', '}
+										</>
+									))}
+								</dd>
+							</div>
+						))
+					}
+				</dl>
+			</section>
+
+			<section class="cv-seccion">
+				<h2>{c.formacion}</h2>
+				{
+					formacion.map((f) => (
+						<article class="cv-entrada cv-entrada--junta">
+							<header class="cv-entrada__cabecera">
+								<h3>{f.titulo[lang]}</h3>
+								<p class="cv-fecha">{f.periodo[lang]}</p>
+							</header>
+							<p class="cv-centro">{f.centro[lang]}</p>
+						</article>
+					))
+				}
+			</section>
+
+			<section class="cv-seccion">
+				<h2>{c.idiomas}</h2>
+				<p>{idiomasHablados.map((i) => `${i.idioma[lang]}: ${i.nivel[lang]}`).join(' · ')}</p>
+			</section>
+		</main>
+	</body>
+</html>

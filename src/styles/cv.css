@@ -1,0 +1,215 @@
+/* CV en A4. Papel blanco y tinta negra para que se imprima y se lea bien en cualquier sitio;
+   del albarán se queda la letra (Archivo con eje de anchura) y el azul de calco en los enlaces. */
+
+:root {
+	--cv-tinta: oklch(0.24 0.014 95);
+	--cv-tinta-suave: oklch(0.42 0.012 95);
+	--cv-calco: oklch(0.36 0.15 278);
+	--cv-filete: oklch(0.24 0.014 95 / 0.35);
+	color-scheme: light;
+}
+
+@page {
+	size: A4;
+	margin: 11mm 14mm;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	background: oklch(0.93 0.004 95);
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+body {
+	margin: 0;
+	color: var(--cv-tinta);
+	font-family: var(--fuente-texto), Arial, sans-serif;
+	font-size: 9.1pt;
+	line-height: 1.36;
+	word-spacing: 0.04em;
+	font-kerning: normal;
+}
+
+.cv {
+	width: 210mm;
+	min-height: 297mm;
+	margin: 1.5rem auto;
+	padding: 11mm 14mm;
+	background: #fff;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+	margin: 0;
+}
+
+a {
+	color: var(--cv-calco);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+/* Cabecera: nombre a la izquierda, contacto apilado a la derecha */
+.cv-cabecera {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 8mm;
+}
+
+.cv-nombre {
+	font-size: 23pt;
+	font-weight: 800;
+	font-stretch: 112%;
+	line-height: 1;
+	letter-spacing: -0.01em;
+}
+
+.cv-puesto {
+	margin-top: 1.6mm;
+	font-size: 10.5pt;
+	font-weight: 600;
+	font-stretch: 105%;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+.cv-contacto {
+	display: flex;
+	flex-wrap: wrap;
+	flex-direction: column;
+	align-items: flex-end;
+	text-align: right;
+	color: var(--cv-tinta-suave);
+}
+
+/* Secciones */
+.cv-seccion {
+	margin-top: 3.3mm;
+}
+
+.cv-seccion h2 {
+	padding-bottom: 1mm;
+	margin-bottom: 1.8mm;
+	border-bottom: 0.9pt solid var(--cv-tinta);
+	font-size: 9pt;
+	font-weight: 700;
+	font-stretch: 110%;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	break-after: avoid;
+}
+
+p,
+li,
+dd {
+	text-wrap: pretty;
+}
+
+.cv-resumen {
+	max-width: 168mm;
+}
+
+/* Entradas de experiencia, proyectos y formación */
+.cv-entrada + .cv-entrada {
+	margin-top: 2.1mm;
+}
+
+.cv-entrada--junta {
+	break-inside: avoid;
+}
+
+.cv-entrada__cabecera {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 6mm;
+	margin-bottom: 0.8mm;
+	break-after: avoid;
+}
+
+.cv-entrada h3 {
+	font-size: 9.8pt;
+	font-weight: 700;
+}
+
+.cv-entrada__lugar {
+	font-weight: 500;
+	color: var(--cv-tinta-suave);
+}
+
+.cv-fecha {
+	flex: none;
+	color: var(--cv-tinta-suave);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.cv-entrada ul {
+	padding-left: 4mm;
+}
+
+.cv-entrada li {
+	padding-left: 0.6mm;
+	break-inside: avoid;
+}
+
+.cv-entrada li + li {
+	margin-top: 0.3mm;
+}
+
+.cv-entrada li::marker {
+	color: var(--cv-tinta-suave);
+}
+
+.cv-stack,
+.cv-centro {
+	margin-top: 0.4mm;
+	color: var(--cv-tinta-suave);
+}
+
+/* Habilidades */
+.cv-tabla div {
+	display: grid;
+	grid-template-columns: 30mm 1fr;
+	gap: 4mm;
+	padding-block: 0.3mm;
+	break-inside: avoid;
+}
+
+.cv-tabla dt {
+	font-weight: 600;
+}
+
+.cv-item {
+	white-space: nowrap;
+}
+
+@media print {
+	html {
+		background: none;
+	}
+
+	.cv {
+		width: auto;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+	}
+
+	a:hover {
+		text-decoration: none;
+	}
+}

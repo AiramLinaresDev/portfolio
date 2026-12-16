@@ -1,0 +1,396 @@
+---
+import { createHash } from 'node:crypto';
+import {
+	conceptos,
+	formacion,
+	idiomas,
+	idiomasHablados,
+	importeEnLetras,
+	material,
+	perfil,
+	trayectoria,
+	traduccionesMaterial,
+	ui,
+	type Idioma,
+} from '../data/contenido';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const dev = import.meta.env.DEV;
+
+const emision = new Date();
+const fecha = new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', {
+	day: '2-digit',
+	month: '2-digit',
+	year: 'numeric',
+}).format(emision);
+const fechaIso = emision.toISOString().slice(0, 10);
+
+// Huella real del contenido publicado (no de la fecha): cambia solo si cambia lo entregado.
+const huella = createHash('sha256').update(JSON.stringify({ conceptos, material, trayectoria, formacion })).digest('hex');
+
+const quitarProtocolo = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const nombreMaterial = (e: string) => (lang === 'en' ? (traduccionesMaterial[e] ?? e) : e);
+
+const contactos = [
+	{ etiqueta: t.correo, href: perfil.email ? `mailto:${perfil.email}` : '', valor: perfil.email },
+	{ etiqueta: 'LinkedIn', href: perfil.linkedin, valor: quitarProtocolo(perfil.linkedin) },
+	{ etiqueta: 'GitHub', href: perfil.github, valor: quitarProtocolo(perfil.github) },
+	{ etiqueta: t.cv, href: perfil.cv[lang], valor: perfil.cv[lang] ? t.cvValor : '' },
+].filter((c) => c.href || dev);
+
+// La acción principal: el correo; si aún no está, el mejor canal disponible, nombrado tal cual.
+const firmar = perfil.email
+	? { href: `mailto:${perfil.email}`, texto: t.firmar }
+	: perfil.linkedin
+		? { href: perfil.linkedin, texto: t.firmarLinkedin }
+		: { href: perfil.github, texto: t.firmarGithub };
+const contactarHref = '#recibi';
+
+const mostrarFormacion = formacion.length > 0 || dev;
+---
+
+<a class="saltar" href="#contenido">{t.saltar}</a>
+
+<div class="hoja">
+	<aside class="matriz" aria-label={t.matriz}>
+		<p class="matriz__numero">
+			<span class="etq">{t.numero}</span>
+			<span class="mono numero-rojo">AL·0001</span>
+		</p>
+
+		<nav class="matriz__nav" aria-label={t.navegacion}>
+			<ul>
+				<li><a href="#conceptos">{t.nav.conceptos}</a></li>
+				<li><a href="#material">{t.nav.material}</a></li>
+				<li><a href="#trayectoria">{t.nav.trayectoria}</a></li>
+				<li><a href="#recibi">{t.nav.recibi}</a></li>
+			</ul>
+		</nav>
+
+		<div class="matriz__idioma">
+			<span class="etq" id="idioma-etq">{t.idioma}</span>
+			<ul aria-labelledby="idioma-etq">
+				{
+					idiomas.map((l) => (
+						<li>
+							<a
+								class="casilla"
+								href={`/${l}/`}
+								hreflang={l}
+								lang={l}
+								aria-current={l === lang ? 'page' : undefined}
+								title={t.nombreIdioma[l]}
+							>
+								<span class="casilla__caja" aria-hidden="true" />
+								{l.toUpperCase()}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<a class="boton matriz__contactar" href={contactarHref}>{t.contactar}</a>
+	</aside>
+
+	<main id="contenido" class="cuerpo">
+		<header class="cabecera">
+			<div class="emisor">
+				<h1 class="nombre">{perfil.nombre}</h1>
+				<p class="puesto">{t.puesto}</p>
+				<p class="membrete">
+					<span>{perfil.ubicacion[lang]}</span>
+					{perfil.email && <a href={`mailto:${perfil.email}`}>{perfil.email}</a>}
+				</p>
+				<p class="tesis">{t.tesis}</p>
+			</div>
+
+			<div class="titulo-doc">
+				<p class="titulo-doc__nombre">{t.documento}</p>
+				<dl class="titulo-doc__campos">
+					<div>
+						<dt class="etq">{t.serie}</dt>
+						<dd class="mono">AL</dd>
+					</div>
+					<div>
+						<dt class="etq">{t.numero}</dt>
+						<dd class="mono numero-rojo">0001</dd>
+					</div>
+					<div>
+						<dt class="etq">{t.fecha}</dt>
+						<dd class="mono relleno"><time datetime={fechaIso}>{fecha}</time></dd>
+					</div>
+					<div>
+						<dt class="etq">{t.hoja}</dt>
+						<dd class="mono relleno">{t.hojaValor}</dd>
+					</div>
+				</dl>
+				<p class="sello" aria-hidden="true">
+					<span class="sello__texto">{t.sello}</span>
+					<span class="sello__fecha mono">{fecha}</span>
+				</p>
+			</div>
+		</header>
+
+		<p class="campo destinatario">
+			<span class="etq">{t.destinatario}</span>
+			<span class="relleno campo__valor">{t.destinatarioValor}</span>
+		</p>
+
+		<section id="conceptos" class="seccion" aria-labelledby="conceptos-titulo">
+			<div class="seccion__cabecera">
+				<h2 id="conceptos-titulo" class="seccion__titulo">{t.conceptos}</h2>
+				<p class="seccion__ayuda">{t.conceptosAyuda}</p>
+			</div>
+
+			<div class="tabla">
+				<div class="tabla__cabecera" aria-hidden="true">
+					<span>{t.cols.ref}</span>
+					<span>{t.cols.concepto}</span>
+					<span>{t.cols.stack}</span>
+					<span>{t.cols.estado}</span>
+					<span></span>
+				</div>
+				<ol class="lineas">
+					{
+						conceptos.map((c) => (
+							<li class="linea" id={c.ref.toLowerCase()}>
+								<details>
+									<summary class="linea__fila">
+										<span class="linea__ref mono">{c.ref}</span>
+										<span class="linea__concepto">
+											<span class="linea__titulo">{c.titulo[lang]}</span>
+											<span class="linea__resumen">{c.resumen[lang]}</span>
+											<span class="linea__origen">{t.origen[c.origen]}</span>
+										</span>
+										<span class="linea__stack">
+											{c.stack.map((s) => (
+												<span>{s}</span>
+											))}
+										</span>
+										<span class="linea__estado">
+											<span class="estado">
+												<span class="casilla__caja casilla__caja--marcada" aria-hidden="true" />
+												{t.estados[c.estado]}
+											</span>
+											{c.estadoNota && <span class="estado__nota">{c.estadoNota[lang]}</span>}
+										</span>
+										<span class="linea__abrir" aria-hidden="true">
+											<svg viewBox="0 0 16 16" width="16" height="16">
+												<path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="1.75" />
+											</svg>
+										</span>
+									</summary>
+									<div class="linea__detalle">
+										<div class="detalle__bloque">
+											<h3 class="etq">{t.contexto}</h3>
+											<p>{c.contexto[lang]}</p>
+											<p class="detalle__stack">
+												{c.stack.map((s) => (
+													<span>{s}</span>
+												))}
+											</p>
+											{c.enlace && (
+												<p class="detalle__enlace">
+													<a href={c.enlace.url} rel="noopener" target="_blank">
+														{t.visitar} {c.enlace.texto}
+													</a>
+												</p>
+											)}
+										</div>
+										<div class="detalle__bloque">
+											<h3 class="etq">{t.hago}</h3>
+											<ul>
+												{c.hago[lang].map((h) => (
+													<li>{h}</li>
+												))}
+											</ul>
+										</div>
+										<div class="detalle__bloque">
+											<h3 class="etq">{t.decisiones}</h3>
+											<ul>
+												{c.decisiones[lang].map((d) => (
+													<li>{d}</li>
+												))}
+											</ul>
+										</div>
+									</div>
+								</details>
+							</li>
+						))
+					}
+				</ol>
+			</div>
+
+			<div class="totales">
+				<p class="campo son">
+					<span class="etq">{t.son}</span>
+					<span class="relleno mono campo__valor">{importeEnLetras(conceptos.length, lang).toUpperCase()}</span>
+				</p>
+				<dl class="totales__caja">
+					<div>
+						<dt class="etq">{t.totalLineas}</dt>
+						<dd class="mono relleno">{conceptos.length}</dd>
+					</div>
+					<div>
+						<dt class="etq">{t.plataformas}</dt>
+						<dd class="relleno">{t.plataformasValor}</dd>
+					</div>
+					<div>
+						<dt class="etq">{t.lenguajes}</dt>
+						<dd class="relleno">{t.lenguajesValor}</dd>
+					</div>
+				</dl>
+			</div>
+		</section>
+
+		<section id="material" class="seccion" aria-labelledby="material-titulo">
+			<div class="seccion__cabecera">
+				<h2 id="material-titulo" class="seccion__titulo">{t.material}</h2>
+			</div>
+			<dl class="registro">
+				{
+					material.map((f) => (
+						<div class="registro__fila">
+							<dt class="etq">{f.nombre[lang]}</dt>
+							<dd class="relleno">
+								<ul class="material">
+									{f.elementos.map((e) => (
+										<li>{nombreMaterial(e)}</li>
+									))}
+								</ul>
+							</dd>
+						</div>
+					))
+				}
+			</dl>
+		</section>
+
+		<section id="trayectoria" class="seccion" aria-labelledby="trayectoria-titulo">
+			<div class="seccion__cabecera">
+				<h2 id="trayectoria-titulo" class="seccion__titulo">{t.trayectoria}</h2>
+			</div>
+			<dl class="registro">
+				{
+					trayectoria.map((e) => (
+						<div class="registro__fila">
+							<dt class="mono relleno">
+								{e.periodo[lang] || (dev ? <span class="pendiente">{t.pendiente}</span> : t.actualidad)}
+							</dt>
+							<dd>
+								<p class="etapa__puesto relleno">{e.puesto[lang]}</p>
+								<p class="etapa__lugar etq">{e.lugar[lang]}</p>
+								<p class="etapa__texto relleno">{e.texto[lang]}</p>
+							</dd>
+						</div>
+					))
+				}
+			</dl>
+
+			{
+				mostrarFormacion && (
+					<>
+						<h3 class="subtitulo">{t.formacion}</h3>
+						<dl class="registro">
+							{formacion.length > 0 ? (
+								formacion.map((f) => (
+									<div class="registro__fila">
+										<dt class="mono relleno">{f.periodo[lang]}</dt>
+										<dd>
+											<p class="etapa__puesto relleno">{f.titulo[lang]}</p>
+											<p class="etapa__lugar etq">{f.centro[lang]}</p>
+										</dd>
+									</div>
+								))
+							) : (
+								<div class="registro__fila">
+									<dt class="mono">
+										<span class="pendiente">{t.pendiente}</span>
+									</dt>
+									<dd>
+										<span class="pendiente">{t.pendiente}</span>
+									</dd>
+								</div>
+							)}
+						</dl>
+					</>
+				)
+			}
+
+			{
+				idiomasHablados.length > 0 && (
+					<>
+						<h3 class="subtitulo">{t.idiomasTitulo}</h3>
+						<dl class="registro">
+							{idiomasHablados.map((i) => (
+								<div class="registro__fila">
+									<dt class="etq">{i.idioma[lang]}</dt>
+									<dd class="relleno">{i.nivel[lang]}</dd>
+								</div>
+							))}
+						</dl>
+					</>
+				)
+			}
+		</section>
+
+		<section id="recibi" class="seccion recibi" aria-labelledby="recibi-titulo">
+			<div class="recibi__texto">
+				<h2 id="recibi-titulo" class="seccion__titulo">{t.recibi}</h2>
+				<p class="recibi__frase">{t.recibiTexto}</p>
+				<dl class="contactos">
+					{
+						contactos.map((c) => (
+							<div class="contactos__fila">
+								<dt class="etq">{c.etiqueta}</dt>
+								<dd>
+									{c.href ? (
+										<a href={c.href} rel={c.href.startsWith('http') ? 'noopener' : undefined}>
+											{c.valor}
+										</a>
+									) : (
+										<span class="pendiente">{t.pendiente}</span>
+									)}
+								</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+			<div class="recibi__firma">
+				<a class="firmar" href={firmar.href} rel={firmar.href.startsWith('http') ? 'noopener' : undefined}>
+					<span class="firmar__texto">{firmar.texto}</span>
+					<svg class="firmar__flecha" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true">
+						<path d="M0 6h21M16 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" />
+					</svg>
+				</a>
+				<p class="recibi__linea etq">{t.firma}</p>
+			</div>
+		</section>
+
+		<footer class="pie">
+			<p class="pie__ejemplar etq">{t.ejemplar}</p>
+			<p class="pie__huella">
+				<span class="etq">{t.huella}</span>
+				<span class="mono relleno" title={huella}>{huella.slice(0, 16)}…{huella.slice(-4)}</span>
+			</p>
+			<p class="pie__texto">{t.pie}</p>
+		</footer>
+	</main>
+</div>
+
+<script>
+	// Un enlace a una línea (/es/#isp-01) la abre; así cada caso se puede compartir.
+	const abrirDesdeAncla = () => {
+		const id = decodeURIComponent(location.hash.slice(1));
+		const detalles = id ? document.getElementById(id)?.querySelector('details') : null;
+		if (detalles) detalles.open = true;
+	};
+	abrirDesdeAncla();
+	window.addEventListener('hashchange', abrirDesdeAncla);
+</script>
