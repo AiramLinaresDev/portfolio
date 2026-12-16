@@ -29,8 +29,7 @@ estático sirve).
 
 ## Product Purpose
 
-Que Airam consiga entrevistas para puestos full-stack .NET + móvil mejores que el actual, mostrando
-que construye y mantiene sistemas de negocio reales, no ejercicios. Éxito: quien llega entiende en
+Que Airam consiga entrevistas para puestos full-stack .NET + móvil, mostrando que construye y mantiene sistemas de negocio reales, no ejercicios. Éxito: quien llega entiende en
 segundos el perfil, encuentra pruebas concretas en un clic y tiene el contacto siempre a mano.
 
 ## Positioning
